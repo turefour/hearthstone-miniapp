@@ -2083,3 +2083,115 @@ kbd {
     padding: 6px 8px;
   }
 }
+
+/* ---------- v0.5.0: long-press option marking and first-launch tip ---------- */
+
+.option-btn {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.option-btn.marked:not(.wrong):not(.correct):not(.dimmed) {
+  border-color: rgba(124, 196, 255, 0.78);
+  background: linear-gradient(180deg, rgba(124, 196, 255, 0.2), rgba(52, 112, 200, 0.12));
+  color: #e4f2ff;
+  box-shadow: 0 0 0 1px rgba(124, 196, 255, 0.28), 0 8px 18px rgba(26, 85, 170, 0.22);
+}
+
+.option-btn.marked:not(.wrong):not(.correct):not(.dimmed) .option-key {
+  color: #eaf6ff;
+  background: rgba(124, 196, 255, 0.22);
+  border-color: rgba(124, 196, 255, 0.52);
+}
+
+.option-btn.marked:not(.wrong):not(.correct):not(.dimmed)::after {
+  opacity: 1;
+  background: radial-gradient(220px 80px at 10% 0%, rgba(124, 196, 255, 0.28), transparent 70%);
+}
+
+.option-btn.marked:not(.wrong):not(.correct):not(.dimmed) .option-mark {
+  display: block;
+  background: rgba(124, 196, 255, 0.9);
+  border-color: rgba(210, 236, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(124, 196, 255, 0.18);
+}
+
+.tip-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.tip-modal.hidden {
+  display: none;
+}
+
+.tip-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 4, 2, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.tip-dialog {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 20px 20px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(231, 183, 90, 0.35);
+  background: linear-gradient(160deg, rgba(34, 25, 17, 0.98), rgba(18, 12, 8, 0.98));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.tip-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #2a1a07;
+  background: linear-gradient(145deg, #ffe3a0, #dba94f);
+}
+
+.tip-dialog h2 {
+  margin: 10px 0 8px;
+  font-size: 1.16rem;
+  letter-spacing: 0.04em;
+  color: #ffe3a3;
+}
+
+.tip-text {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #e9dcc2;
+}
+
+.tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .tip-modal {
+    align-items: flex-end;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tip-dialog {
+    border-radius: 18px 18px 14px 14px;
+    padding: 18px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tip-actions .primary-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

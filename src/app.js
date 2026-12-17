@@ -200,6 +200,9 @@ import cardsData from './data/cards.json'
   var VALID_TYPES = ['MINION', 'SPELL', 'WEAPON', 'LOCATION']
   var STORAGE_KEY = 'hearthstone-guess-settings-v1'
   var RECORDS_KEY = 'hearthstone-guess-records-v1'
+  var LONG_PRESS_TIP_KEY = 'hearthstone-guess-longpress-tip-v1'
+  var LONG_PRESS_MS = 480
+  var LONG_PRESS_MOVE = 10
   var MAX_RECORDS = 5000
   var CLASS_ORDER = ['DEATHKNIGHT', 'DEMONHUNTER', 'DRUID', 'HUNTER', 'MAGE', 'PALADIN', 'PRIEST', 'ROGUE', 'SHAMAN', 'WARLOCK', 'WARRIOR', 'NEUTRAL']
   var MODE_ORDER = ['standard', 'wild']
@@ -598,6 +601,29 @@ import cardsData from './data/cards.json'
     if (state.dom.layout) state.dom.layout.classList.remove('is-hidden')
   }
 
+  /* ---------- First-launch long-press tip ---------- */
+
+  function hasSeenLongPressTip() {
+    try {
+      return localStorage.getItem(LONG_PRESS_TIP_KEY) === '1'
+    } catch (e) {
+      return false
+    }
+  }
+
+  function maybeShowLongPressTip() {
+    if (hasSeenLongPressTip() || !state.dom.longPressTip) return
+    state.dom.longPressTip.classList.remove('hidden')
+    if (state.dom.longPressTipClose) {
+      try { state.dom.longPressTipClose.focus({ preventScroll: true }) } catch (e) { /* ignore */ }
+    }
+  }
+
+  function closeLongPressTip() {
+    if (state.dom.longPressTip) state.dom.longPressTip.classList.add('hidden')
+    try { localStorage.setItem(LONG_PRESS_TIP_KEY, '1') } catch (e) { /* ignore */ }
+  }
+
   /* ---------- Clue groups (first clue defines the option pool) ---------- */
 
   function buildGroups(cards) {
@@ -780,12 +806,22 @@ import cardsData from './data/cards.json'
       : ((q && q.cluesUnlocked >= q.maxClues) ? '线索已全部解锁' : '揭示下一条线索')
   }
 
+  function toggleMarkedOption(btn) {
+    var marked = !btn.classList.contains('marked')
+    toggleClass(btn, 'marked', marked)
+    btn.setAttribute('data-marked', marked ? '1' : '0')
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(12) } catch (e) { /* ignore */ }
+    }
+  }
+
   function createOptionButton(card, index) {
     var btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'option-btn'
     btn.dataset.index = String(index)
     btn.dataset.id = card.id
+    btn.dataset.marked = '0'
 
     var key = document.createElement('span')
     key.className = 'option-key'
@@ -802,7 +838,70 @@ import cardsData from './data/cards.json'
     btn.appendChild(key)
     btn.appendChild(name)
     btn.appendChild(mark)
-    btn.addEventListener('click', function () { handleGuess(index) })
+
+    // Mobile long press toggles a temporary blue mark without submitting a guess.
+    var pressTimer = null
+    var pressStart = null
+    var suppressClick = false
+
+    function clearPressTimer() {
+      if (pressTimer) {
+        clearTimeout(pressTimer)
+        pressTimer = null
+      }
+    }
+
+    btn.addEventListener('touchstart', function (event) {
+      if (btn.disabled) return
+      if (event.touches && event.touches.length > 1) return
+      suppressClick = false
+      clearPressTimer()
+      var touch = event.touches && event.touches[0]
+      pressStart = touch ? { x: touch.clientX, y: touch.clientY } : null
+      pressTimer = setTimeout(function () {
+        pressTimer = null
+        if (btn.disabled) return
+        suppressClick = true
+        toggleMarkedOption(btn)
+      }, LONG_PRESS_MS)
+    }, { passive: true })
+
+    btn.addEventListener('touchmove', function (event) {
+      if (!pressStart || !event.touches || !event.touches[0]) return
+      var touch = event.touches[0]
+      if (Math.abs(touch.clientX - pressStart.x) > LONG_PRESS_MOVE || Math.abs(touch.clientY - pressStart.y) > LONG_PRESS_MOVE) {
+        clearPressTimer()
+        suppressClick = false
+      }
+    }, { passive: true })
+
+    btn.addEventListener('touchend', function (event) {
+      clearPressTimer()
+      pressStart = null
+      if (suppressClick) {
+        if (event.cancelable) event.preventDefault()
+        setTimeout(function () { suppressClick = false }, 400)
+      }
+    }, { passive: false })
+
+    btn.addEventListener('touchcancel', function () {
+      clearPressTimer()
+      pressStart = null
+      setTimeout(function () { suppressClick = false }, 0)
+    })
+
+    btn.addEventListener('contextmenu', function (event) {
+      if (!btn.disabled) event.preventDefault()
+    })
+
+    btn.addEventListener('click', function (event) {
+      if (suppressClick) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
+      handleGuess(index)
+    })
     return btn
   }
 
@@ -1654,6 +1753,9 @@ import cardsData from './data/cards.json'
     dom.statsByType = document.getElementById('statsByType')
     dom.statsByClass = document.getElementById('statsByClass')
     dom.cardAccuracy = document.getElementById('cardAccuracy')
+    dom.longPressTip = document.getElementById('longPressTip')
+    dom.longPressTipBackdrop = document.getElementById('longPressTipBackdrop')
+    dom.longPressTipClose = document.getElementById('longPressTipClose')
   }
 
   function bindEvents() {
@@ -1678,6 +1780,8 @@ import cardsData from './data/cards.json'
 
     if (state.dom.statsBtn) state.dom.statsBtn.addEventListener('click', openStatsPage)
     if (state.dom.statsBackBtn) state.dom.statsBackBtn.addEventListener('click', closeStatsPage)
+    if (state.dom.longPressTipClose) state.dom.longPressTipClose.addEventListener('click', closeLongPressTip)
+    if (state.dom.longPressTipBackdrop) state.dom.longPressTipBackdrop.addEventListener('click', closeLongPressTip)
 
     state.dom.statusText.addEventListener('click', function () {
       if (state.phase !== 'error') return
@@ -1689,6 +1793,13 @@ import cardsData from './data/cards.json'
 
 
     document.addEventListener('keydown', function (event) {
+      if (state.dom.longPressTip && !state.dom.longPressTip.classList.contains('hidden')) {
+        if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          closeLongPressTip()
+        }
+        return
+      }
       if (state.dom.statsPage && !state.dom.statsPage.classList.contains('hidden')) {
         if (event.key === 'Escape') closeStatsPage()
         return
@@ -1787,6 +1898,7 @@ import cardsData from './data/cards.json'
     }
 
     loadCardsData()
+    maybeShowLongPressTip()
   }
 
   if (document.readyState === 'loading') {

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="炉石猜猜卡：根据卡图框与随机线索从十个名称中猜出炉石传说卡牌；可开启猜卡面模式；自动记录每次猜测提交，在数据统计页查看不同卡池模式、职业与卡牌类型的本机猜测成功率。" />
+  <meta name="description" content="炉石猜猜卡：根据卡图框与随机线索从十个名称中猜出炉石传说卡牌；可开启猜卡面模式；手机端长按选项可标记为蓝色、再次长按复原；自动记录每次猜测提交并在数据统计页查看本机猜测成功率。" />
   <meta name="theme-color" content="#0f0b08" />
   <title>炉石猜猜卡</title>
 </head>
@@ -169,6 +169,19 @@
       </div>
       <p class="stats-note">统计范围：本机累计提交记录（最多保留最近 5000 条）。每次点击名称选项即记为一次提交；正确率 = 答对次数 / 提交次数。</p>
     </section>
+  </div>
+
+  <div class="tip-modal hidden" id="longPressTip" role="dialog" aria-modal="true" aria-labelledby="longPressTipTitle">
+    <div class="tip-backdrop" id="longPressTipBackdrop"></div>
+    <div class="tip-dialog">
+      <span class="tip-badge">操作提示</span>
+      <h2 id="longPressTipTitle">长按选项可标记</h2>
+      <p class="tip-text">在手机上长按任意名称选项，可将其标记为蓝色以便排除或重点考虑；再次长按同一选项即可复原。</p>
+      <p class="tip-text">长按不会提交答案，轻点选项仍按正常规则作答。</p>
+      <div class="tip-actions">
+        <button type="button" class="primary-btn" id="longPressTipClose">知道了</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

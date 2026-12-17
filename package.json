@@ -1,0 +1,37 @@
+{
+  "name": "hearthstone-miniapp",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "炉石猜猜卡 - 小黑盒工坊小程序",
+  "heybox": {
+    "miniProgramId": "01a1d3e4-4424-7ad7-ab8e-3873fe8acbf3",
+    "name": "炉石猜猜卡",
+    "desc": "根据卡图框、消耗、攻击、生命与卡面表述等线索，从十个名称中猜出炉石传说卡牌。每局默认额外提供一条随机线索，支持全部/标准/狂野卡池与卡牌类型筛选及猜卡面模式；自动记录每次猜测提交，并在统计页按模式、职业与类型展示本机猜测成功率。",
+    "category": "game",
+    "icon": "assets/icon.png",
+    "coverImages": [
+      "assets/cover.png"
+    ],
+    "platforms": [
+      "android",
+      "ios",
+      "ohos",
+      "windows",
+      "macos"
+    ],
+    "permissions": {}
+  },
+  "scripts": {
+    "hb-sdk": "hb-sdk",
+    "dev": "hb-sdk dev",
+    "build": "hb-sdk build",
+    "deploy": "hb-sdk remote deploy"
+  },
+  "dependencies": {
+    "@heybox/hb-sdk": "^0.10.2"
+  },
+  "devDependencies": {
+    "vite": "^8.0.12"
+  }
+}

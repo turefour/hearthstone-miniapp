@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="炉石猜猜卡：根据卡图框与随机线索从十个名称中猜出炉石传说卡牌；可开启猜卡面模式；自动记录每次猜测提交，在数据统计页查看不同卡池模式、职业与卡牌类型的本机猜测成功率。" />
+  <meta name="theme-color" content="#0f0b08" />
+  <title>炉石猜猜卡</title>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="backdrop-glow glow-a"></span>
+    <span class="backdrop-glow glow-b"></span>
+    <span class="backdrop-ring"></span>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">炉</div>
+        <div class="brand-text">
+          <h1>炉石猜猜卡</h1>
+        </div>
+      </div>
+
+      <div class="stats-strip" aria-label="本局数据">
+        <div class="stat-card">
+          <span class="stat-label">得分</span>
+          <strong class="stat-value" id="scoreValue">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">连击</span>
+          <strong class="stat-value" id="comboValue">0</strong>
+        </div>
+        <div class="stat-card" title="按点击名称是否正确计算，点错计入错误">
+          <span class="stat-label">正确率</span>
+          <strong class="stat-value" id="accuracyValue">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">最高连击</span>
+          <strong class="stat-value" id="bestComboValue">0</strong>
+        </div>
+        <div class="stat-card" title="猜对时平均已使用的线索数">
+          <span class="stat-label">平均线索</span>
+          <strong class="stat-value" id="avgCluesValue">—</strong>
+        </div>
+      </div>
+      <button type="button" class="ghost-btn stats-open-btn" id="statsBtn">数据统计</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel game-panel" aria-label="猜卡区域">
+        <div class="round-bar">
+          <div class="round-meta">
+            <span class="round-badge" id="roundBadge">第 1 题</span>
+            <span class="status-text" id="statusText">正在载入卡牌数据…</span>
+          </div>
+        </div>
+
+        <div class="game-stage">
+          <aside class="frame-rail" aria-label="卡图模拟">
+            <div class="card-frame-sim" id="cardFrame" role="img" aria-label="模拟卡图框">
+              <canvas id="cardFrameCanvas" width="577" height="805"></canvas>
+            </div>
+            <div class="frame-caption" id="frameCaption">—</div>
+            <p class="frame-pool-note hidden" id="framePoolNote">卡池提示：标准卡池</p>
+          </aside>
+
+          <div class="stage-main">
+            <div class="option-section">
+              <div class="section-head">
+                <h2>名称选项 <span class="count-pill">10 选 1</span></h2>
+                <button type="button" class="ghost-btn hint-btn" id="hintBtn"><span id="hintBtnText">揭示下一条线索</span> <kbd>H</kbd></button>
+              </div>
+              <div class="options-grid" id="optionsGrid" role="group" aria-label="名称选项"></div>
+            </div>
+
+            <section class="reveal-panel hidden" id="revealPanel" aria-live="polite">
+              <div class="reveal-art-wrap">
+                <div id="revealArt" class="reveal-art-sprite" role="img" aria-label="目标卡牌卡图"></div>
+                <span class="reveal-art-glow" aria-hidden="true"></span>
+              </div>
+              <div class="reveal-info">
+                <div class="reveal-head">
+                  <span class="reveal-tag" id="revealTag"></span>
+                  <h3 id="revealName"></h3>
+                </div>
+                <p class="reveal-meta" id="revealMeta"></p>
+                <p class="reveal-text" id="revealText"></p>
+                <p class="reveal-flavor" id="revealFlavor"></p>
+                <p class="card-accuracy" id="cardAccuracy"></p>
+                <div class="reveal-actions">
+                  <span class="earned-note" id="earnedNote"></span>
+                  <button type="button" class="primary-btn" id="nextBtn">下一题 <kbd>Enter</kbd></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel clue-board" aria-label="线索列表">
+          <div class="panel-head">
+            <h2>线索列表</h2>
+          </div>
+          <ol class="clue-list" id="clueList"></ol>
+        </section>
+
+        <section class="panel settings-board" aria-label="游戏设置">
+          <div class="panel-head">
+            <h2>游戏设置</h2>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">卡池设置</span>
+            <div class="segmented" id="poolGroup" role="group" aria-label="卡池设置">
+              <button type="button" data-pool="all">全部</button>
+              <button type="button" data-pool="standard">标准</button>
+              <button type="button" data-pool="wild">狂野</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">卡牌类型</span>
+            <div class="chip-group" id="typeFilterGroup" role="group" aria-label="卡牌类型筛选">
+              <button type="button" data-type="MINION">随从</button>
+              <button type="button" data-type="SPELL">法术</button>
+              <button type="button" data-type="WEAPON">武器</button>
+              <button type="button" data-type="LOCATION">地标</button>
+            </div>
+          </div>
+          <div class="setting-row setting-inline art-mode-row">
+            <div class="art-mode-copy">
+              <span class="setting-label" id="artModeLabel">猜卡面模式</span>
+              <span class="setting-note">仅显示默认卡框与卡图，选项跨职业随机</span>
+            </div>
+            <label class="switch" title="猜卡面模式">
+              <input type="checkbox" id="artModeToggle" aria-labelledby="artModeLabel" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text" id="artModeToggleText">关闭</span>
+            </label>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panel stats-page hidden" id="statsPage" aria-label="猜测数据统计">
+      <div class="stats-head">
+        <div>
+          <h2>猜测数据统计</h2>
+          <p class="stats-sub" id="statsTotal">暂无提交记录</p>
+        </div>
+        <button type="button" class="ghost-btn" id="statsBackBtn">返回猜卡</button>
+      </div>
+      <div class="stats-summary" id="statsSummary"></div>
+      <div class="stats-grid">
+        <section class="stats-block">
+          <h3>按卡池模式（标准 / 狂野）</h3>
+          <div class="stat-rows" id="statsByMode"></div>
+        </section>
+        <section class="stats-block">
+          <h3>按卡牌类型</h3>
+          <div class="stat-rows" id="statsByType"></div>
+        </section>
+        <section class="stats-block stats-block-wide">
+          <h3>按职业</h3>
+          <div class="stat-rows stat-rows-class" id="statsByClass"></div>
+        </section>
+      </div>
+      <p class="stats-note">统计范围：本机累计提交记录（最多保留最近 5000 条）。每次点击名称选项即记为一次提交；正确率 = 答对次数 / 提交次数。</p>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
